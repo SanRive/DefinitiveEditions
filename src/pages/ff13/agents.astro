@@ -1,0 +1,55 @@
+---
+import FF13Frame from '../../layouts/FF13Frame.astro';
+import AgentGuide from '../../components/AgentGuide.astro';
+import GuideScript from '../../components/GuideScript.astro';
+import { ff13 as edition } from '../../data/ff13';
+import { getStages } from '../../lib/site';
+
+const stages = await getStages('ff13');
+const sections = [
+  ['start', 'Start here'],
+  ['workflow', 'How to work'],
+  ['rules', 'Rules'],
+  ['paths', 'Paths'],
+  ['decisions', 'Questions to ask'],
+  ['downloads', 'Downloads'],
+  ['stages', 'Stages'],
+  ['inventory', 'End state'],
+  ['scripts', 'Scripts'],
+  ['checks', 'Log checks'],
+  ['trouble', 'Diagnosis'],
+  ['remove', 'Removal'],
+  ['report', 'Report'],
+];
+---
+
+<FF13Frame
+  current="agents"
+  title="AI agent setup"
+  eyebrow="For AI coding agents"
+  heading="AI agent setup"
+  help="Plain-text version: agent.md. Data: manifest.json. Rules are binding."
+>
+  <div slot="menu" class="ff-agent-index">
+    <ul class="ff-datalog" aria-label="On this page">
+      {sections.map(([id, label]) => (
+        <li><a href={`#${id}`}>{label}</a></li>
+      ))}
+    </ul>
+    <ol class="ff-datalog ff-datalog-stages" aria-label="Stages">
+      {stages.map((s) => (
+        <li>
+          <a href={`#stage-${s.data.order}`}>
+            <span class="ff-datalog-no">{String(s.data.order).padStart(2, '0')}</span>
+            {s.data.short}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <div class="ff-agent">
+    <AgentGuide edition={edition} />
+  </div>
+  <GuideScript />
+</FF13Frame>

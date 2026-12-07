@@ -1,0 +1,71 @@
+---
+import EldenRingFrame from '../../layouts/EldenRingFrame.astro';
+import Compare from '../../components/Compare.astro';
+import Credits from '../../components/Credits.astro';
+import { eldenRing as edition } from '../../data/elden-ring';
+import { editionPages, getStages } from '../../lib/site';
+
+const stages = await getStages('elden-ring');
+const pages = editionPages('elden-ring');
+const page = (id: string) => pages.find((p) => p.id === id)!;
+---
+
+<EldenRingFrame current="overview" title="Overview">
+  <section class="hero">
+    <p class="kicker">{edition.kicker}</p>
+    <h1>Elden Ring</h1>
+    <p class="sub">with DLSS 5 neural rendering</p>
+    <p class="lede">{edition.lede}</p>
+    <dl class="ledger">
+      {edition.facts.map((f) => (
+        <div>
+          <dt>{f.label}</dt>
+          <dd>{f.value}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="chapter" id="compare">
+    <h2>Before and after</h2>
+    <Compare edition={edition} />
+  </section>
+
+  <section class="chapter" id="what">
+    <h2>What it adds</h2>
+    <dl class="notes">
+      {edition.highlights.map((h) => (
+        <div>
+          <dt>{h.title}</dt>
+          <dd>{h.body}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="chapter" id="paths">
+    <h2>Choose your path</h2>
+    <ul class="paths">
+      <li>
+        <a href={page('guide').href}>The install guide</a>
+        <span>For you. {stages.length} short stages, each linked to its official page.</span>
+      </li>
+      <li>
+        <a href={page('agents').href}>The AI agent setup</a>
+        <span>For the agent helping you. Rules, questions to ask, hashes, scripts, log checks.</span>
+      </li>
+      <li>
+        <a href={page('play').href}>Play and fix</a>
+        <span>Keys, tuning, cost, and what to do when something goes wrong.</span>
+      </li>
+    </ul>
+  </section>
+
+  <section class="chapter" id="credits">
+    <h2>Credits</h2>
+    <p>
+      This guide only combines other people's work. Get it from their own pages, and support them where they ask for it.
+    </p>
+    <Credits edition={edition} />
+  </section>
+</EldenRingFrame>

@@ -1,0 +1,100 @@
+---
+import { render } from 'astro:content';
+import EldenRingFrame from '../../layouts/EldenRingFrame.astro';
+import Rows from '../../components/Rows.astro';
+import Downloads from '../../components/Downloads.astro';
+import GuideScript from '../../components/GuideScript.astro';
+import { eldenRing as edition } from '../../data/elden-ring';
+import { inline } from '../../lib/inline';
+import { getGuideSteps, getStages, link } from '../../lib/site';
+
+const stages = await getStages('elden-ring');
+const steps = await getGuideSteps('elden-ring');
+const rendered = await Promise.all(
+  steps.map(async (step) => ({
+    step,
+    stage: stages.find((s) => s.data.order === step.data.order)!,
+    ...(await render(step)),
+  })),
+);
+const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+---
+
+<EldenRingFrame current="guide" title="Install guide">
+  <p class="progress" slot="trail-end" data-progress>0 of {stages.length} stages done</p>
+
+  <section class="hero hero-small">
+    <p class="kicker">Elden Ring, for you</p>
+    <h1 class="h1-small">The Install Guide</h1>
+    <nav class="graces" aria-label="Stages">
+      <ol>
+        {stages.map((s) => (
+          <li>
+            <a href={`#stage-${s.data.order}`} data-stage-link={s.data.order} title={s.data.short}>
+              <span aria-hidden="true">{roman[s.data.order - 1]}</span>
+              <span class="visually-hidden">Stage {s.data.order}: {s.data.short}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  </section>
+
+  <section class="chapter" id="before">
+    <h2>Before you begin</h2>
+    <div class="note warn">
+      <p><strong>Three things to accept first.</strong></p>
+      <ul class="plain">
+        {edition.groundRules.map((r) => <li set:html={inline(r)} />)}
+      </ul>
+    </div>
+    <Rows head={['You need', 'Details']} rows={edition.requirements.map((r) => [r.need, r.detail])} />
+    <p class="aside">
+      <code>GAME</code> means <code>…\steamapps\common\ELDEN RING\Game</code>, the folder that holds <code>eldenring.exe</code>.
+    </p>
+  </section>
+
+  <section class="chapter" id="install">
+    <h2>The seven stages</h2>
+    {rendered.map(({ step, stage, Content }) => (
+      <article class="stage" id={`stage-${stage.data.order}`}>
+        <header>
+          <p class="numeral" aria-hidden="true">{roman[stage.data.order - 1]}</p>
+          <h3><span class="visually-hidden">Stage {stage.data.order}. </span>{stage.data.title}</h3>
+          <p class="by">{step.data.what}</p>
+        </header>
+        <div class="prose"><Content /></div>
+        {(stage.data.sources.length > 0 || stage.data.needsLogin) && (
+          <p class="sources-line">
+            {stage.data.sources.map((s, i) => (
+              <>
+                {i > 0 && ' · '}
+                <a href={s.url}>{s.label}</a>
+              </>
+            ))}
+            {stage.data.needsLogin && <span class="aside"> {stage.data.sources.length > 0 && ' · '}needs a {stage.data.needsLogin} account</span>}
+          </p>
+        )}
+        {stage.data.check && (
+          <p class="check"><b>You will know it worked when</b> <span set:html={inline(stage.data.check.replace(/^./, (c) => c.toLowerCase()))} /></p>
+        )}
+        <label class="done" for={`done-${stage.data.order}`}>
+          <input type="checkbox" id={`done-${stage.data.order}`} data-done={stage.data.order} />
+          Stage {roman[stage.data.order - 1]} done
+        </label>
+      </article>
+    ))}
+  </section>
+
+  <section class="chapter" id="downloads">
+    <h2>File hashes</h2>
+    <p>
+      Essential for <code>nvngx_dlssnr.dll</code>, worth it for the rest. In PowerShell: <code>Get-FileHash &lt;file&gt;</code>. A newer
+      release has a different hash: compare it with the one on its own release page.
+    </p>
+    <Downloads edition={edition} />
+  </section>
+
+  <p class="next">Installed? <a href={link('elden-ring/play/')}>Play and fix</a> has the keys, tuning and fixes.</p>
+  <GuideScript />
+</EldenRingFrame>

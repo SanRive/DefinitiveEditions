@@ -1,0 +1,101 @@
+---
+import { render } from 'astro:content';
+import FF13Frame from '../../layouts/FF13Frame.astro';
+import Downloads from '../../components/Downloads.astro';
+import GuideScript from '../../components/GuideScript.astro';
+import { ff13 as edition } from '../../data/ff13';
+import { inline } from '../../lib/inline';
+import { getGuideSteps, getStages, link } from '../../lib/site';
+
+const stages = await getStages('ff13');
+const steps = await getGuideSteps('ff13');
+const rendered = await Promise.all(
+  steps.map(async (step) => ({
+    step,
+    stage: stages.find((s) => s.data.order === step.data.order)!,
+    ...(await render(step)),
+  })),
+);
+---
+
+<FF13Frame current="guide" title="Install guide" eyebrow={`${stages.length} stages · about an evening`} heading="Install guide">
+  <ol class="ff-datalog" slot="menu" aria-label="Stages">
+    {stages.map((s) => (
+      <li>
+        <a href={`#stage-${s.data.order}`} data-stage-link={s.data.order}>
+          <span class="ff-datalog-no">{String(s.data.order).padStart(2, '0')}</span>
+          {s.data.short}
+        </a>
+      </li>
+    ))}
+  </ol>
+
+  <section class="ff-section" id="before">
+    <h2>Before you start</h2>
+    <dl class="ff-needs">
+      {edition.requirements.map((r) => (
+        <div>
+          <dt>{r.need}</dt>
+          <dd set:html={inline(r.detail)} />
+        </div>
+      ))}
+    </dl>
+    <div class="note warn">
+      <p><strong>Three rules.</strong></p>
+      <ul class="plain">
+        {edition.groundRules.map((r) => <li set:html={inline(r)} />)}
+      </ul>
+    </div>
+    <p class="soft small">
+      <code>GAME</code> is your <code>…\steamapps\common\FINAL FANTASY XIII</code> folder. <code>BIN</code> is
+      <code>GAME\white_data\prog\win\bin</code>, where <code>ffxiiiimg.exe</code> lives.
+    </p>
+  </section>
+
+  <section class="ff-section" id="stages">
+    <h2>Stages</h2>
+    <div class="ff-stages">
+      {rendered.map(({ step, stage, Content }) => (
+        <article class="ff-panel ff-stage" id={`stage-${stage.data.order}`}>
+          <header class="ff-stage-head">
+            <span class="ff-gem" aria-hidden="true">{stage.data.order}</span>
+            <div>
+              <h3><span class="visually-hidden">Stage {stage.data.order}. </span>{stage.data.title}</h3>
+              <p class="ff-what">{step.data.what}</p>
+            </div>
+          </header>
+          <div class="prose"><Content /></div>
+          {(stage.data.sources.length > 0 || stage.data.needsLogin) && (
+            <p class="ff-links">
+              {stage.data.sources.map((s) => <a class="ff-chip" href={s.url}>{s.label}</a>)}
+              {stage.data.needsLogin && <span class="ff-login">Needs a {stage.data.needsLogin} account</span>}
+            </p>
+          )}
+          {stage.data.check && (
+            <p class="check"><b>Done when</b> <span set:html={inline(stage.data.check.replace(/^./, (c) => c.toLowerCase()))} /></p>
+          )}
+          <label class="done" for={`done-${stage.data.order}`}>
+            <input type="checkbox" id={`done-${stage.data.order}`} data-done={stage.data.order} />
+            Mark stage {stage.data.order} done
+          </label>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="ff-section" id="hashes">
+    <h2>File hashes for stage 10</h2>
+    <p>
+      Optional for most files, essential for <code>nvngx_dlssnr.dll</code>. In PowerShell: <code>Get-FileHash &lt;file&gt;</code>. A newer
+      release has a different hash: compare it with the one on its own release page.
+    </p>
+    <Downloads edition={edition} />
+  </section>
+
+  <p class="ff-next">
+    Installed? <a href={link('ff13/play/')}>Play and fix</a> has the keys, tuning and fixes.
+  </p>
+
+  <span slot="help" data-progress>0 of {stages.length} stages done</span>
+  <GuideScript />
+</FF13Frame>

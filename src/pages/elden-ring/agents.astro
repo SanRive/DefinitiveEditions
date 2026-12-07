@@ -1,0 +1,19 @@
+---
+import EldenRingFrame from '../../layouts/EldenRingFrame.astro';
+import AgentGuide from '../../components/AgentGuide.astro';
+import GuideScript from '../../components/GuideScript.astro';
+import { eldenRing as edition } from '../../data/elden-ring';
+
+const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+---
+
+<EldenRingFrame current="agents" title="AI agent setup">
+  <section class="hero hero-small">
+    <p class="kicker">For AI coding agents</p>
+    <h1 class="h1-small">The Agent Setup</h1>
+  </section>
+  <div class="er-agent">
+    <AgentGuide edition={edition} numeral={(n) => roman[n - 1]} />
+  </div>
+  <GuideScript />
+</EldenRingFrame>

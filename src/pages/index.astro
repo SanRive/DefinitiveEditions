@@ -1,0 +1,125 @@
+---
+// Home. Design: a plain index sheet whose only decoration is the editions themselves.
+// Each edition is shown as a "plate" in its own colours and typeface, as a preview of its page.
+import Base from '../layouts/Base.astro';
+import { editions } from '../data';
+import { getStages, link } from '../lib/site';
+import '../themes/base.css';
+import '../themes/home.css';
+
+const plates = await Promise.all(
+  editions.map(async (edition) => ({ edition, stages: (await getStages(edition.slug)).length })),
+);
+const repo = import.meta.env.REPO_URL as string | undefined;
+const fonts =
+  'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Marcellus&family=Cinzel:wght@400&display=swap';
+const description =
+  'Tested, step-by-step rebuilds of PC games: engine fixes, HD assets and DLSS 5 neural rendering. Written for people and for AI agents.';
+---
+
+<Base title="Definitive Editions" description={description} fonts={fonts}>
+  <div class="page">
+    <header class="masthead">
+      <p class="mark">Definitive Editions</p>
+      {repo && <a href={repo}>Source on GitHub</a>}
+    </header>
+
+    <main>
+      <section class="intro">
+        <h1>Old PC ports, rebuilt into the versions they should have been.</h1>
+        <p class="lede">
+          Each edition is a tested, step-by-step rebuild of one game: engine fixes, HD assets and NVIDIA DLSS 5 neural
+          rendering. Every guide is written twice, once for you and once for the AI agent helping you.
+        </p>
+      </section>
+
+      <section class="editions" aria-label="Editions">
+        {plates.map(({ edition, stages }) => (
+          <article class={`plate plate-${edition.slug}`}>
+            <div class="plate-body">
+              <p class="plate-kicker">{edition.kicker}</p>
+              <h2><a href={link(`${edition.slug}/`)}>{edition.title}</a></h2>
+              <p class="plate-summary">{edition.summary}</p>
+            </div>
+            <dl class="plate-facts">
+              <div><dt>Stages</dt><dd>{stages}</dd></div>
+              <div><dt>Tested</dt><dd>{edition.tested.date}</dd></div>
+              <div><dt>On</dt><dd>{edition.tested.system}</dd></div>
+            </dl>
+            <p class="plate-links">
+              <a class="open" href={link(`${edition.slug}/`)}>Open the guide</a>
+              <a href={link(`${edition.slug}/agent.md`)}>agent.md</a>
+              <a href={link(`${edition.slug}/manifest.json`)}>manifest.json</a>
+            </p>
+          </article>
+        ))}
+      </section>
+
+      <section class="principles">
+        <h2>How every edition is written</h2>
+        <dl>
+          <div>
+            <dt>Official sources only</dt>
+            <dd>Every download links to its author's own page. Nothing is mirrored or re-hosted here.</dd>
+          </div>
+          <div>
+            <dt>A hash for every pinned file</dt>
+            <dd>Tested downloads are listed with their SHA-256, so you know you have the same file.</dd>
+          </div>
+          <div>
+            <dt>A check for every stage</dt>
+            <dd>Each stage ends with a log line or a visible result that proves it worked.</dd>
+          </div>
+          <div>
+            <dt>What was not tested is said out loud</dt>
+            <dd>Guides list the paths nobody ran, instead of implying everything was verified.</dd>
+          </div>
+          <div>
+            <dt>Your security settings are yours</dt>
+            <dd>Where Windows objects to a mod, the guide explains why and leaves the decision to you.</dd>
+          </div>
+          <div>
+            <dt>Credit goes to the makers</dt>
+            <dd>The guides only combine other people's work. Each one credits every author by name.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="agents">
+        <h2>For AI agents</h2>
+        <p>
+          Start at <a href={link('llms.txt')}><code>llms.txt</code></a>. It lists, for each edition, a Markdown runbook with
+          the rules, stages, PowerShell scripts and log checks, and a JSON manifest with the same facts as data. The rules are
+          short: ask before downloading, verify hashes, leave interactive installers and security decisions to the person,
+          and report only what you checked.
+        </p>
+        <ul class="endpoints">
+          <li><a href={link('llms.txt')}>/llms.txt</a><span>index of everything machine-readable</span></li>
+          {editions.map((e) => (
+            <li>
+              <a href={link(`${e.slug}/agent.md`)}>/{e.slug}/agent.md</a>
+              <span>{e.title} runbook</span>
+            </li>
+          ))}
+          {editions.map((e) => (
+            <li>
+              <a href={link(`${e.slug}/manifest.json`)}>/{e.slug}/manifest.json</a>
+              <span>{e.title} manifest</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Fan-made guides. Not affiliated with or endorsed by any game publisher, NVIDIA, or any mod author. All trademarks
+        belong to their owners. This site hosts no game files, no mods and no NVIDIA software.
+      </p>
+      <p>
+        Site code under the MIT licence, guide text under CC BY 4.0.
+        {repo && <>To add a game or correct a guide, see <a href={`${repo}/blob/main/CONTRIBUTING.md`}>CONTRIBUTING</a>.</>}
+      </p>
+    </footer>
+  </div>
+</Base>

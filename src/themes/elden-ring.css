@@ -1,0 +1,764 @@
+/* Elden Ring: a gilded codex.
+   Umber dark, gold leaf, one ember for warnings. A single centred column set like a book.
+   This edition is dark only, on purpose: the game's world has no daylight theme. */
+:root {
+  color-scheme: dark;
+  --bg: #17150e;
+  --page: #1f1c13;
+  --line: #3d3724;
+  --ink: #ece5d0;
+  --muted: #b5ab8e;
+  --gold: #d3ab54;
+  --gold-bright: #f3dc9a;
+  --ember: #d9684a;
+  --ok: #a7c383;
+  --code-bg: #100f0a;
+  --display: 'Cinzel', 'Trajan Pro', 'Palatino Linotype', serif;
+  --body: 'EB Garamond', 'Garamond', 'Georgia', serif;
+  --mono: 'IBM Plex Mono', 'Cascadia Mono', Consolas, monospace;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1.22rem/1.62 var(--body);
+  padding-bottom: 5rem;
+}
+a {
+  color: var(--gold-bright);
+  text-decoration-color: var(--gold);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+a:hover {
+  color: var(--ink);
+}
+:focus-visible {
+  outline: 1px solid var(--gold-bright);
+  outline-offset: 4px;
+}
+strong,
+b {
+  font-weight: 600;
+  color: var(--gold-bright);
+}
+code,
+pre,
+kbd {
+  font-family: var(--mono);
+  font-size: 0.72em;
+}
+code {
+  color: var(--gold-bright);
+  background: var(--code-bg);
+  padding: 0.1em 0.35em;
+}
+kbd {
+  border: 1px solid var(--gold);
+  padding: 0.05em 0.45em;
+  white-space: nowrap;
+}
+
+/* The trail of graces */
+.trail {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  margin: 0 calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  padding: 0.7rem max(16px, env(safe-area-inset-right, 0px)) 0.7rem max(16px, env(safe-area-inset-left, 0px));
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+  font-size: 0.95rem;
+}
+.trail .home {
+  font-family: var(--display);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  text-decoration: none;
+}
+.trail .home:hover {
+  color: var(--gold-bright);
+}
+.graces ol {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  gap: 0.35rem;
+}
+.graces ol a {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  font: 400 0.72rem/1 var(--display);
+  color: var(--muted);
+  text-decoration: none;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    color 0.2s;
+}
+.graces ol a:hover {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+.graces ol a.is-done {
+  border-color: var(--gold);
+  color: var(--bg);
+  background: radial-gradient(circle at 50% 40%, var(--gold-bright), var(--gold));
+  box-shadow: 0 0 14px rgba(211, 171, 84, 0.55);
+}
+.trail .progress {
+  justify-self: end;
+  color: var(--muted);
+  font-style: italic;
+  font-variant-numeric: tabular-nums;
+}
+
+main {
+  max-width: 43rem;
+  margin: 0 auto;
+}
+
+/* Hero */
+.hero {
+  position: relative;
+  text-align: center;
+  padding-block: clamp(3.5rem, 12vw, 7.5rem) 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+}
+.hero::before {
+  /* a ring of gold light, not the game's emblem */
+  content: '';
+  position: absolute;
+  top: clamp(0.5rem, 4vw, 2.5rem);
+  left: 50%;
+  width: min(34rem, 92vw);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 1px solid rgba(211, 171, 84, 0.5);
+  box-shadow:
+    0 0 60px rgba(211, 171, 84, 0.16),
+    inset 0 0 70px rgba(211, 171, 84, 0.1);
+  mask-image: linear-gradient(to bottom, #000 30%, transparent 78%);
+  pointer-events: none;
+}
+.hero > * {
+  position: relative;
+}
+.kicker {
+  font-style: italic;
+  color: var(--gold);
+}
+h1 {
+  font: 400 clamp(3rem, 12vw, 6.2rem) / 1 var(--display);
+  letter-spacing: 0.06em;
+  color: var(--gold-bright);
+  text-shadow: 0 0 40px rgba(211, 171, 84, 0.35);
+}
+.sub {
+  font: 400 clamp(0.85rem, 2.4vw, 1.05rem) / 1.3 var(--display);
+  letter-spacing: 0.24em;
+  color: var(--muted);
+}
+.lede {
+  margin-top: 1.4rem;
+  font-size: 1.32rem;
+  line-height: 1.55;
+  text-align: left;
+}
+.lede::first-letter {
+  font: 400 3.4em/0.82 var(--display);
+  float: left;
+  padding: 0.08em 0.12em 0 0;
+  color: var(--gold);
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem 2.2rem;
+  font-style: italic;
+}
+.ledger {
+  width: 100%;
+  margin-top: 1.5rem;
+  text-align: left;
+  border-top: 1px solid var(--gold);
+  border-bottom: 1px solid var(--gold);
+}
+.ledger div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 13rem) minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.ledger div:last-child {
+  border-bottom: 0;
+}
+.ledger dt {
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* Chapters */
+.chapter {
+  margin-top: 5.5rem;
+}
+.chapter > * + * {
+  margin-top: 1.2rem;
+}
+h2 {
+  font: 400 clamp(1.35rem, 4vw, 1.75rem) / 1.25 var(--display);
+  letter-spacing: 0.1em;
+  text-align: center;
+  color: var(--gold-bright);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1.2rem;
+}
+h2::before,
+h2::after {
+  content: '';
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--gold));
+}
+h2::after {
+  background: linear-gradient(to left, transparent, var(--gold));
+}
+h3 {
+  font: 600 1.3rem/1.3 var(--body);
+  color: var(--gold-bright);
+}
+.chapter > h3 {
+  margin-top: 2.4rem;
+}
+h4 {
+  font: 600 1.1rem/1.3 var(--body);
+}
+.aside,
+.soft {
+  color: var(--muted);
+  font-style: italic;
+}
+.aside code,
+.soft code {
+  font-style: normal;
+}
+
+.chain {
+  list-style: none;
+  padding: 0;
+  border-left: 1px solid var(--gold);
+}
+.chain li {
+  position: relative;
+  padding: 0.5rem 0 0.5rem 1.5rem;
+}
+.chain li::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 1.05rem;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 8px var(--gold);
+}
+.chain .file {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--gold);
+}
+
+/* Tablets */
+.note {
+  border: 1px solid var(--gold);
+  outline: 1px solid var(--line);
+  outline-offset: 4px;
+  background: var(--page);
+  padding: 1.1rem 1.4rem;
+  margin-block: 1.8rem;
+}
+.note.warn {
+  border-color: var(--ember);
+}
+.note.warn strong:first-child {
+  color: var(--ember);
+}
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  padding: 1rem 1.1rem;
+  line-height: 1.55;
+  font-size: 0.8rem;
+}
+pre code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+  color: var(--ink);
+}
+.copy {
+  font: italic 400 0.9rem/1 var(--body);
+  padding: 0.3rem 0.6rem;
+  background: var(--page);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+.copy:hover {
+  color: var(--gold-bright);
+  border-color: var(--gold);
+}
+
+/* Tables: ruled, never boxed */
+.table-wrap {
+  border-top: 1px solid var(--gold);
+  border-bottom: 1px solid var(--gold);
+}
+table {
+  font-size: 1.05rem;
+}
+th,
+td {
+  padding: 0.55rem 0.9rem 0.55rem 0;
+  border-bottom: 1px solid var(--line);
+}
+th:last-child,
+td:last-child {
+  padding-right: 0;
+}
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+th {
+  font: italic 400 1rem var(--body);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.hash {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.hash span + span {
+  margin-top: 0.5rem;
+}
+.hash b {
+  font: italic 400 0.95rem var(--body);
+  color: var(--ink);
+}
+.cell-note {
+  color: var(--muted);
+  font-style: italic;
+  font-size: 0.98rem;
+}
+.prose table {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+  border-top: 1px solid var(--gold);
+  border-bottom: 1px solid var(--gold);
+}
+.credits td:first-child {
+  color: var(--gold-bright);
+}
+
+/* Stages, set like chapter openings */
+.stage {
+  margin-top: 4.5rem;
+  scroll-margin-top: 4.5rem;
+}
+.chapter,
+.hero {
+  scroll-margin-top: 4.5rem;
+}
+.stage > * + * {
+  margin-top: 1.3rem;
+}
+.stage > header {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+.numeral {
+  font: 400 1.05rem/1 var(--display);
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  width: 3.4rem;
+  height: 3.4rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  padding-left: 0.2em;
+  transition:
+    box-shadow 0.3s,
+    border-color 0.3s;
+}
+.stage.is-done .numeral {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+  box-shadow:
+    0 0 22px rgba(211, 171, 84, 0.5),
+    inset 0 0 12px rgba(211, 171, 84, 0.35);
+}
+.stage h3 {
+  font: 400 1.75rem/1.2 var(--body);
+  color: var(--ink);
+}
+.by {
+  color: var(--muted);
+  font-style: italic;
+  font-size: 1.05rem;
+  max-width: 34rem;
+}
+.kind {
+  font: 400 0.68rem/1 var(--display);
+  letter-spacing: 0.16em;
+  color: var(--gold);
+}
+.prose h3 {
+  font: italic 400 1.35rem/1.3 var(--body);
+  color: var(--gold-bright);
+}
+.prose li::marker,
+ol.rules li::marker {
+  color: var(--gold);
+}
+ul.plain,
+ol.rules {
+  padding-left: 1.3rem;
+}
+ul.plain li + li,
+ol.rules li + li {
+  margin-top: 0.45rem;
+}
+.check {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 0.7rem 0;
+  font-style: italic;
+}
+.check b {
+  color: var(--ok);
+  font-weight: 400;
+}
+.check code {
+  font-style: normal;
+}
+.done {
+  font-style: italic;
+  color: var(--muted);
+}
+.done input {
+  accent-color: var(--gold);
+}
+
+.notes div + div {
+  margin-top: 1rem;
+}
+.notes dt {
+  font-weight: 600;
+  color: var(--gold-bright);
+}
+
+/* Agent section */
+.endpoints {
+  list-style: none;
+  padding: 0;
+  border-top: 1px solid var(--gold);
+  border-bottom: 1px solid var(--gold);
+}
+.endpoints li {
+  display: grid;
+  grid-template-columns: minmax(7rem, 10rem) minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.endpoints li:last-child {
+  border-bottom: 0;
+}
+.endpoints a {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+}
+.endpoints span {
+  color: var(--muted);
+  font-style: italic;
+}
+.script {
+  margin-top: 1.8rem;
+}
+.script > * + * {
+  margin-top: 0.5rem;
+}
+.script pre {
+  max-height: 26rem;
+}
+.file-link {
+  font: 400 0.8rem var(--mono);
+  margin-left: 0.4rem;
+}
+
+footer {
+  max-width: 43rem;
+  margin: 6rem auto 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--gold);
+  color: var(--muted);
+  font-size: 1.02rem;
+  font-style: italic;
+}
+footer p + p {
+  margin-top: 0.7rem;
+}
+
+@media (max-width: 720px) {
+  body {
+    font-size: 1.12rem;
+  }
+  .trail {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 0.45rem;
+    padding-block: 0.55rem;
+  }
+  .trail .progress {
+    display: none;
+  }
+  .graces ol a {
+    width: 1.9rem;
+    height: 1.9rem;
+  }
+  .ledger div,
+  .endpoints li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .stage,
+  .chapter,
+  .hero {
+    scroll-margin-top: 6.5rem;
+  }
+}
+
+/* Pages: the tabs in the trail */
+.er-tabs ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  gap: 0.2rem 1.4rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.er-tabs a {
+  font: 400 0.74rem/1 var(--display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid transparent;
+  white-space: nowrap;
+}
+.er-tabs a:hover {
+  color: var(--gold-bright);
+}
+.er-tabs a[aria-current='page'] {
+  color: var(--gold-bright);
+  border-bottom-color: var(--gold);
+  text-shadow: 0 0 14px rgba(211, 171, 84, 0.6);
+}
+
+/* Smaller openings for the inner pages */
+.hero-small {
+  padding-block: clamp(2.5rem, 8vw, 4.5rem) 0;
+}
+.hero-small::before {
+  width: min(22rem, 80vw);
+  top: 0;
+}
+.h1-small {
+  font-size: clamp(2.1rem, 8vw, 3.6rem);
+}
+.graces ol {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.graces {
+  margin-top: 0.6rem;
+}
+
+/* The three paths */
+.paths {
+  list-style: none;
+  padding: 0;
+  border-top: 1px solid var(--gold);
+  border-bottom: 1px solid var(--gold);
+}
+.paths li {
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.paths li:last-child {
+  border-bottom: 0;
+}
+.paths a {
+  display: block;
+  font: 400 1.25rem/1.3 var(--display);
+  letter-spacing: 0.06em;
+}
+.paths span {
+  color: var(--muted);
+  font-style: italic;
+}
+.sources-line {
+  text-align: center;
+  font-style: italic;
+}
+.next {
+  margin-top: 4rem;
+  text-align: center;
+  font-style: italic;
+}
+
+/* Comparisons */
+.compare-grid {
+  display: grid;
+  gap: 2.2rem;
+}
+.compare-stage {
+  border: 1px solid var(--gold);
+  outline: 1px solid var(--line);
+  outline-offset: 4px;
+  background: var(--page);
+  color: var(--gold-bright);
+}
+.compare-half {
+  background: radial-gradient(ellipse at 50% 40%, rgba(211, 171, 84, 0.08), transparent 70%);
+}
+.compare-half + .compare-half {
+  border-left: 1px solid var(--line);
+}
+.compare-tag {
+  font: 400 0.66rem/1 var(--display);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.compare-tag.after {
+  color: var(--gold);
+}
+.compare-pending {
+  font-style: italic;
+  color: var(--muted);
+}
+.compare figcaption {
+  margin-top: 0.9rem;
+  text-align: center;
+  font-style: italic;
+  color: var(--muted);
+}
+.compare figcaption b {
+  font-style: normal;
+}
+
+/* The agent setup */
+.agent-block {
+  margin-top: 5rem;
+  scroll-margin-top: 4.5rem;
+}
+.agent-block > * + * {
+  margin-top: 1.2rem;
+}
+.agent-block > h3 {
+  margin-top: 2.4rem;
+}
+.agent-facts div,
+.agent-stage-meta div {
+  display: grid;
+  grid-template-columns: minmax(7rem, 9rem) minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.agent-facts dt,
+.agent-stage-meta dt {
+  color: var(--muted);
+  font-style: italic;
+}
+.agent-stage-meta dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.6rem;
+}
+.workflow {
+  padding-left: 1.3rem;
+}
+.workflow li + li {
+  margin-top: 0.6rem;
+}
+.workflow li::marker {
+  color: var(--gold);
+}
+.agent-stage {
+  margin-top: 4rem;
+  scroll-margin-top: 4.5rem;
+}
+.agent-stage > * + * {
+  margin-top: 1.2rem;
+}
+.agent-stage > header {
+  text-align: center;
+}
+.agent-stage-no {
+  font: 400 0.8rem/1 var(--display);
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  margin-bottom: 0.5rem;
+}
+.agent-stage h3 {
+  font: 400 1.65rem/1.2 var(--body);
+  color: var(--ink);
+}
+.prose h4 {
+  font: italic 400 1.2rem/1.3 var(--body);
+  color: var(--gold-bright);
+  margin-top: 1.8rem;
+}
+
+@media (max-width: 720px) {
+  .er-tabs ul {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    max-width: calc(100vw - 32px);
+    scrollbar-width: none;
+  }
+  .agent-facts div,
+  .agent-stage-meta div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}

@@ -1,0 +1,304 @@
+/* Home: a plain index sheet. The editions bring the colour; the sheet stays quiet. */
+:root {
+  --bg: #f2f3f1;
+  --ink: #141614;
+  --muted: #5b615c;
+  --line: #cfd3ce;
+  --link: #0f4fd6;
+  --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --body: 'Hanken Grotesk', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111312;
+    --ink: #eceeea;
+    --muted: #a0a69f;
+    --line: #2c302d;
+    --link: #8fb4ff;
+  }
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 var(--body);
+  padding-block: 0 4rem;
+}
+a {
+  color: var(--link);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+}
+code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+}
+.page {
+  max-width: 68rem;
+  margin: 0 auto;
+}
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding-block: 1.4rem;
+  border-bottom: 1px solid var(--ink);
+  font-size: 0.95rem;
+}
+.mark {
+  font: 800 1.05rem/1 var(--display);
+  letter-spacing: -0.01em;
+}
+main {
+  display: flex;
+  flex-direction: column;
+  gap: 5rem;
+}
+.intro {
+  padding-top: clamp(2.5rem, 8vw, 5.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+h1 {
+  font: 800 clamp(2.3rem, 7vw, 4.9rem) / 0.98 var(--display);
+  letter-spacing: -0.035em;
+  max-width: 16ch;
+}
+.lede {
+  font-size: 1.25rem;
+  line-height: 1.5;
+  max-width: 38rem;
+  color: var(--muted);
+}
+h2 {
+  font: 600 1.5rem/1.2 var(--display);
+  letter-spacing: -0.01em;
+}
+
+/* Plates: each one borrows its edition's own colours and display face. */
+.editions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 1.25rem;
+}
+.plate {
+  --p-bg: #ddd;
+  --p-ink: #111;
+  --p-soft: #444;
+  --p-accent: #111;
+  --p-line: rgba(0, 0, 0, 0.2);
+  background: var(--p-bg);
+  color: var(--p-ink);
+  padding: clamp(1.4rem, 4vw, 2.2rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  min-height: 26rem;
+  position: relative;
+  overflow: hidden;
+}
+.plate-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  flex: 1;
+  position: relative;
+}
+.plate-kicker {
+  color: var(--p-accent);
+  font-size: 0.98rem;
+}
+.plate h2 {
+  font-size: clamp(2.2rem, 6vw, 3.4rem);
+  line-height: 1;
+  font-weight: 400;
+}
+.plate h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+.plate h2 a::after {
+  /* the whole plate is the link target */
+  content: '';
+  position: absolute;
+  inset: -100vmax;
+}
+.plate:has(h2 a:hover) .open {
+  text-decoration-thickness: 2px;
+}
+.plate:has(h2 a:focus-visible) {
+  outline: 2px solid var(--p-accent);
+  outline-offset: 3px;
+}
+.plate-summary {
+  max-width: 30rem;
+  color: var(--p-soft);
+}
+.plate-facts {
+  position: relative;
+  border-top: 1px solid var(--p-line);
+  font-size: 0.92rem;
+}
+.plate-facts div {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--p-line);
+}
+.plate-facts dt {
+  color: var(--p-soft);
+}
+.plate-links {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  align-items: baseline;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+}
+.plate-links a {
+  color: var(--p-ink);
+}
+.plate-links .open {
+  font: 600 1.05rem var(--body);
+  color: var(--p-accent);
+  margin-right: auto;
+}
+
+.plate-ff13 {
+  --p-bg: #e3ecf6;
+  --p-ink: #15213b;
+  --p-soft: #46546f;
+  --p-accent: #b62d66;
+  --p-line: #b9c9dc;
+  clip-path: polygon(26px 0, 100% 0, 100% calc(100% - 26px), calc(100% - 26px) 100%, 0 100%, 0 26px);
+}
+.plate-ff13 h2 {
+  font-family: 'Marcellus', 'Optima', serif;
+}
+.plate-ff13::before {
+  content: '';
+  position: absolute;
+  right: -3.5rem;
+  top: -3.5rem;
+  width: 15rem;
+  height: 15rem;
+  border: 1px solid #13789b;
+  transform: rotate(45deg);
+  box-shadow:
+    0 0 0 1.6rem rgba(19, 120, 155, 0.07),
+    0 0 0 3.6rem rgba(19, 120, 155, 0.05);
+}
+.plate-elden-ring {
+  --p-bg: #1b1810;
+  --p-ink: #ece5d0;
+  --p-soft: #b5ab8e;
+  --p-accent: #f3dc9a;
+  --p-line: #3d3724;
+}
+.plate-elden-ring h2 {
+  font-family: 'Cinzel', 'Trajan Pro', serif;
+  letter-spacing: 0.05em;
+  color: #f3dc9a;
+}
+.plate-elden-ring::before {
+  content: '';
+  position: absolute;
+  right: -5rem;
+  top: -6rem;
+  width: 21rem;
+  height: 21rem;
+  border-radius: 50%;
+  border: 1px solid rgba(211, 171, 84, 0.6);
+  box-shadow:
+    0 0 50px rgba(211, 171, 84, 0.2),
+    inset 0 0 60px rgba(211, 171, 84, 0.12);
+}
+
+.principles,
+.agents {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+.principles dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 0 2.5rem;
+  border-top: 1px solid var(--ink);
+}
+.principles dl div {
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.principles dt {
+  font-weight: 600;
+}
+.principles dd {
+  color: var(--muted);
+}
+.agents p {
+  max-width: 44rem;
+}
+.endpoints {
+  list-style: none;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+  font-size: 0.95rem;
+}
+.endpoints li {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  gap: 1.5rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.endpoints a {
+  font-family: var(--mono);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+.endpoints span {
+  color: var(--muted);
+}
+
+footer {
+  margin-top: 5rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--ink);
+  color: var(--muted);
+  font-size: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 52rem;
+}
+
+@media (max-width: 640px) {
+  .endpoints li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .plate {
+    min-height: 0;
+  }
+  /* keep the plate ornaments clear of the titles on narrow screens */
+  .plate-ff13::before {
+    right: -9rem;
+    top: -9rem;
+  }
+  .plate-elden-ring::before {
+    right: -11rem;
+    top: -12rem;
+  }
+}

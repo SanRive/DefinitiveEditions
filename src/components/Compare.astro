@@ -1,0 +1,65 @@
+---
+// Vanilla-versus-edition screenshot pairs. With both images present it is a drag slider;
+// until then each pair shows an empty, labelled frame so the layout is ready for them.
+import type { Edition } from '../data/types';
+import { link } from '../lib/site';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+const src = (file: string) => link(`${edition.slug}/compare/${file}`);
+---
+
+<div class="compare-grid">
+  {
+    edition.comparisons.map((c, i) =>
+      c.vanilla && c.edition ? (
+        <figure class="compare" style="--pos: 50%">
+          <div class="compare-stage">
+            <img src={src(c.edition)} alt={`${c.title}, ${edition.title} Definitive Edition`} loading="lazy" />
+            <img class="compare-before" src={src(c.vanilla)} alt={`${c.title}, vanilla`} loading="lazy" />
+            <span class="compare-tag before">Vanilla</span>
+            <span class="compare-tag after">Definitive</span>
+            <input
+              class="compare-range"
+              type="range"
+              min="0"
+              max="100"
+              value="50"
+              aria-label={`Reveal: ${c.title}`}
+              id={`compare-${i}`}
+            />
+          </div>
+          <figcaption>
+            <b>{c.title}.</b> {c.caption}
+          </figcaption>
+        </figure>
+      ) : (
+        <figure class="compare is-pending">
+          <div class="compare-stage">
+            <div class="compare-half">
+              <span class="compare-tag before">Vanilla</span>
+            </div>
+            <div class="compare-half">
+              <span class="compare-tag after">Definitive</span>
+            </div>
+            <p class="compare-pending">Screenshots coming</p>
+          </div>
+          <figcaption>
+            <b>{c.title}.</b> {c.caption}
+          </figcaption>
+        </figure>
+      ),
+    )
+  }
+</div>
+
+<script>
+  for (const range of document.querySelectorAll<HTMLInputElement>('.compare-range')) {
+    const fig = range.closest<HTMLElement>('.compare');
+    const update = () => fig?.style.setProperty('--pos', `${range.value}%`);
+    range.addEventListener('input', update);
+    update();
+  }
+</script>

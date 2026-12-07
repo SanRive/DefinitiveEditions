@@ -1,0 +1,46 @@
+---
+// Elden Ring. Design: a gilded codex. One centred column set like a book, chapters numbered in Roman
+// numerals, and on the install guide a trail of "graces" that light as stages are finished. Dark only, by choice.
+import Base from './Base.astro';
+import { eldenRing as edition } from '../data/elden-ring';
+import { editionPages, link, type PageId } from '../lib/site';
+import '../themes/base.css';
+import '../themes/elden-ring.css';
+
+interface Props {
+  current: PageId;
+  title: string;
+}
+const { current, title } = Astro.props;
+const pages = editionPages('elden-ring');
+const fonts =
+  'https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap';
+---
+
+<Base title={`${title} | Elden Ring | Definitive Editions`} description={edition.summary} fonts={fonts} edition="elden-ring" colorScheme="dark">
+  <header class="trail">
+    <a class="home" href={link('')}>Definitive Editions</a>
+    <nav class="er-tabs" aria-label="Elden Ring pages">
+      <ul>
+        {pages.map((p) => (
+          <li>
+            <a href={p.href} aria-current={p.id === current ? 'page' : undefined}>{p.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <slot name="trail-end"><span></span></slot>
+  </header>
+
+  <main>
+    <slot />
+  </main>
+
+  <footer>
+    {edition.disclaimer.map((d) => <p>{d}</p>)}
+    <p>
+      Tested {edition.tested.date} on {edition.tested.system}. {edition.tested.gameVersion}.
+      <a href={link('')}>Back to all editions</a>.
+    </p>
+  </footer>
+</Base>

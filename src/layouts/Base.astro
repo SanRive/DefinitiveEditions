@@ -1,0 +1,43 @@
+---
+import { link } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  fonts: string;
+  edition?: string;
+  colorScheme?: string;
+}
+const { title, description, fonts, edition = 'home', colorScheme = 'light dark' } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content={colorScheme} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={link('favicon.svg')} type="image/svg+xml" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="article" />
+    {
+      edition !== 'home' && (
+        <>
+          <link rel="alternate" type="text/markdown" title="Agent runbook" href={link(`${edition}/agent.md`)} />
+          <link rel="alternate" type="application/json" title="Manifest" href={link(`${edition}/manifest.json`)} />
+        </>
+      )
+    }
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href={fonts} />
+  </head>
+  <body data-edition={edition}>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,73 @@
+---
+import FF13Frame from '../../layouts/FF13Frame.astro';
+import Compare from '../../components/Compare.astro';
+import Credits from '../../components/Credits.astro';
+import { ff13 as edition } from '../../data/ff13';
+import { editionPages, getStages } from '../../lib/site';
+
+const stages = await getStages('ff13');
+const pages = editionPages('ff13');
+const page = (id: string) => pages.find((p) => p.id === id)!;
+---
+
+<FF13Frame current="overview" title="Overview" eyebrow="Definitive Edition" heading="Final Fantasy XIII">
+  <p class="ff-lede">{edition.summary}</p>
+
+  <section class="ff-panel ff-status" aria-label="At a glance">
+    <dl>
+      {edition.facts.map((f) => (
+        <div>
+          <dt>{f.label}</dt>
+          <dd>{f.value}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="ff-section" id="compare">
+    <h2>Vanilla and Definitive, side by side</h2>
+    <Compare edition={edition} />
+  </section>
+
+  <section class="ff-section" id="what">
+    <h2>What you get</h2>
+    <ul class="ff-gains">
+      {edition.highlights.map((h) => (
+        <li>
+          <b>{h.title}</b>
+          <span>{h.body}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="ff-section" id="paths">
+    <h2>Choose how to install</h2>
+    <div class="ff-paths">
+      <a class="ff-panel ff-path" href={page('guide').href}>
+        <span class="ff-path-kind">For you</span>
+        <b>Install guide</b>
+        <span>{stages.length} short stages, each linked to its official page, each with a check at the end.</span>
+      </a>
+      <a class="ff-panel ff-path" href={page('agents').href}>
+        <span class="ff-path-kind">For your AI agent</span>
+        <b>AI agent setup</b>
+        <span>The full runbook: rules, questions to ask, hashes, PowerShell scripts, log checks and rollback.</span>
+      </a>
+      <a class="ff-panel ff-path" href={page('play').href}>
+        <span class="ff-path-kind">After installing</span>
+        <b>Play and fix</b>
+        <span>Keys, DLSS 5 tuning, measured performance, and what to do when something breaks.</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="ff-section" id="credits">
+    <h2>Made by</h2>
+    <p>
+      This guide only combines other people's work. Download it from their own pages, endorse it there, and support them where
+      they ask.
+    </p>
+    <Credits edition={edition} />
+  </section>
+</FF13Frame>

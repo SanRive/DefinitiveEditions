@@ -1,0 +1,27 @@
+---
+// The credit line under a stage title: who made it, which version was tested, where it lives.
+import type { Stage } from '../lib/site';
+
+interface Props {
+  stage: Stage;
+}
+const { data } = Astro.props.stage;
+---
+
+<p class="by">
+  {data.authors && <span>{data.sources.length ? 'By ' : ''}{data.authors}.</span>}
+  {data.tested && <span> Tested: {data.tested}.</span>}
+  {
+    data.sources.length > 0 && (
+      <span class="sources">
+        {' '}
+        {data.sources.map((s, i) => (
+          <>
+            {i > 0 && ', '}
+            <a href={s.url}>{s.label}</a>
+          </>
+        ))}
+      </span>
+    )
+  }
+</p>

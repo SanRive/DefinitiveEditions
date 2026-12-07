@@ -1,0 +1,27 @@
+---
+// A plain data table. Cells are inline Markdown (see lib/inline.ts).
+import { inline } from '../lib/inline';
+
+interface Props {
+  head: string[];
+  rows: string[][];
+  numeric?: number[]; // column indexes to right-align
+  label?: string;
+}
+const { head, rows, numeric = [], label } = Astro.props;
+---
+
+<div class="table-wrap">
+  <table aria-label={label}>
+    <thead>
+      <tr>{head.map((h, i) => <th class={numeric.includes(i) ? 'num' : undefined}>{h}</th>)}</tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((row) => (
+          <tr>{row.map((cell, i) => <td class={numeric.includes(i) ? 'num' : undefined} set:html={inline(cell)} />)}</tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

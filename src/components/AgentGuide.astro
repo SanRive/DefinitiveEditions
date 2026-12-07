@@ -1,0 +1,253 @@
+---
+// The full setup for AI agents: everything needed to install an edition for someone, and to prove it worked.
+// The same material is served as plain Markdown (/agent.md) and JSON (/manifest.json), from the same data.
+import { render } from 'astro:content';
+import type { Edition } from '../data/types';
+import { inline } from '../lib/inline';
+import { getStages, kindLabel, link, readScript } from '../lib/site';
+import { workflow, reportTemplate } from '../lib/agent';
+import Rows from './Rows.astro';
+import Downloads from './Downloads.astro';
+import StageMeta from './StageMeta.astro';
+
+interface Props {
+  edition: Edition;
+  // how each edition numbers its stages on screen
+  numeral?: (n: number) => string;
+}
+const { edition, numeral = (n: number) => String(n) } = Astro.props;
+const stages = await getStages(edition.slug);
+const rendered = await Promise.all(stages.map(async (stage) => ({ stage, ...(await render(stage)) })));
+const scripts = edition.agent.scripts.map((s) => ({ ...s, code: readScript(edition.slug, s.file) }));
+const decisions = edition.agent.decisions ?? [];
+const inventory = edition.agent.inventory ?? [];
+---
+
+<section class="agent-block" id="start">
+  <h2>Start here</h2>
+  <p>
+    This page is written for an AI coding agent helping a person install the {edition.title} edition on their own Windows PC.
+    It is the long version: every rule, path, decision, file, command and check. People read the{' '}
+    <a href={link(`${edition.slug}/guide/`)}>install guide</a> instead.
+  </p>
+  <ul class="endpoints">
+    <li><a href={link(`${edition.slug}/agent.md`)}>agent.md</a><span>This page as one plain Markdown runbook. Fetch this if you can't render HTML.</span></li>
+    <li><a href={link(`${edition.slug}/manifest.json`)}>manifest.json</a><span>Stages, downloads with SHA-256, scripts, checks, decisions and inventory as data</span></li>
+    <li><a href={link('llms.txt')}>llms.txt</a><span>The index of every edition on this site</span></li>
+  </ul>
+  <dl class="agent-facts">
+    <div><dt>Tested</dt><dd>{edition.tested.date}</dd></div>
+    <div><dt>System</dt><dd>{edition.tested.system}</dd></div>
+    <div><dt>Game</dt><dd>{edition.tested.gameVersion}</dd></div>
+    <div><dt>Driver</dt><dd>{edition.tested.driver}</dd></div>
+    <div><dt>Shell</dt><dd>Windows PowerShell 5.1</dd></div>
+  </dl>
+</section>
+
+<section class="agent-block" id="workflow">
+  <h2>How to work</h2>
+  <ol class="workflow">
+    {workflow.map((w) => (
+      <li>
+        <b>{w.title}.</b> <span set:html={inline(w.body)} />
+      </li>
+    ))}
+  </ol>
+</section>
+
+<section class="agent-block" id="rules">
+  <h2>Rules</h2>
+  <p>These are binding. If a rule and the person disagree, explain the rule and let the person act themselves.</p>
+  <ol class="rules">
+    {edition.agent.rules.map((r) => <li set:html={inline(r)} />)}
+  </ol>
+</section>
+
+<section class="agent-block" id="paths">
+  <h2>Paths and how the pieces fit</h2>
+  <Rows head={['Name', 'Means']} rows={Object.entries(edition.paths).map(([k, v]) => [`\`${k}\``, `\`${v}\``])} />
+  <p>{edition.chainIntro}</p>
+  <ol class="chain" aria-label="What loads when the game starts, in order">
+    {edition.chain.map((c) => (
+      <li class={c.helper ? 'helper' : undefined}>
+        <span class="file">{c.file}</span>
+        <span class="what" set:html={inline(c.what)} />
+      </li>
+    ))}
+  </ol>
+  {edition.chainNotes.map((n) => <p>{n}</p>)}
+  <h3>Requirements</h3>
+  <Rows head={['Need', 'Details']} rows={edition.requirements.map((r) => [r.need, r.detail])} />
+  <h3>Tell the person before starting</h3>
+  <ul class="plain">
+    {edition.groundRules.map((r) => <li set:html={inline(r)} />)}
+  </ul>
+</section>
+
+{
+  decisions.length > 0 && (
+    <section class="agent-block" id="decisions">
+      <h2>Questions to ask</h2>
+      <p>Ask these at the stage where they matter, not all at once. The tested answer is a default to offer, not to assume.</p>
+      <Rows
+        head={['Stage', 'Ask', 'Tested answer']}
+        rows={decisions.map((d) => [`[${numeral(d.stage)}](#stage-${d.stage})`, d.question, d.tested])}
+      />
+    </section>
+  )
+}
+
+<section class="agent-block" id="downloads">
+  <h2>Downloads and hashes</h2>
+  <p>
+    Ask before each download, naming the file, the source page and the size. Hashes are SHA-256 of the files as tested. A
+    newer release has a different hash: say so, compare it with the hash its own release page publishes, and ask before using
+    it. A file marked as supplied by the person is never downloaded by you.
+  </p>
+  <Downloads edition={edition} />
+</section>
+
+<section class="agent-block" id="stages">
+  <h2>Stages</h2>
+  <p>
+    In order. Each stage lists who does it, what to back up, which paths it writes, and the check that ends it. A stage isn't
+    done until its check passes.
+  </p>
+  {
+    rendered.map(({ stage, Content }) => (
+      <article class="agent-stage" id={`stage-${stage.data.order}`}>
+        <header>
+          <p class="agent-stage-no">Stage {numeral(stage.data.order)}</p>
+          <h3>{stage.data.title}</h3>
+          <StageMeta stage={stage} />
+        </header>
+        <dl class="agent-stage-meta">
+          <div>
+            <dt>Kind</dt>
+            <dd>{kindLabel[stage.data.kind]}</dd>
+          </div>
+          <div>
+            <dt>Done by</dt>
+            <dd>{stage.data.interactive ? 'The person, with you preparing and checking' : 'You, after the person supplies the files'}</dd>
+          </div>
+          {stage.data.needsLogin && (
+            <div>
+              <dt>Needs login</dt>
+              <dd>{stage.data.needsLogin}, the person's own</dd>
+            </div>
+          )}
+          {stage.data.backup.length > 0 && (
+            <div>
+              <dt>Back up first</dt>
+              <dd>
+                {stage.data.backup.map((b) => (
+                  <code>{b}</code>
+                ))}
+              </dd>
+            </div>
+          )}
+          {stage.data.changes.length > 0 && (
+            <div>
+              <dt>Writes</dt>
+              <dd>
+                {stage.data.changes.map((c) => (
+                  <code>{c}</code>
+                ))}
+              </dd>
+            </div>
+          )}
+        </dl>
+        <div class="prose">
+          <Content />
+        </div>
+        {stage.data.check && (
+          <p class="check">
+            <b>Done when:</b> <span set:html={inline(stage.data.check)} />
+          </p>
+        )}
+      </article>
+    ))
+  }
+</section>
+
+{
+  inventory.length > 0 && (
+    <section class="agent-block" id="inventory">
+      <h2>End state</h2>
+      <p>
+        What the folder holds once every stage is done. Where a hash prefix is given, the first 16 characters of the file's
+        SHA-256 match the tested file. A different prefix means a different version, not necessarily a problem: report it.
+      </p>
+      <Rows
+        head={['Path', 'What', 'Version', 'SHA-256 starts']}
+        rows={inventory.map((i) => [`\`${i.path}\``, i.what, i.version ?? '', i.sha256Prefix ? `\`${i.sha256Prefix}\`` : ''])}
+      />
+    </section>
+  )
+}
+
+<section class="agent-block" id="scripts">
+  <h2>Scripts</h2>
+  <p>
+    Windows PowerShell 5.1. Read each script before running it, confirm its paths with the person, and run it block by block,
+    stopping at the first error. Each is also served as a file, linked in its heading.
+  </p>
+  {
+    scripts.map((s) => (
+      <div class="script">
+        <h3>
+          {s.title} <a class="file-link" href={link(`${edition.slug}/scripts/${s.file}`)}>{s.file}</a>
+        </h3>
+        <p class="soft">{s.purpose}</p>
+        <pre><code>{s.code}</code></pre>
+      </div>
+    ))
+  }
+</section>
+
+<section class="agent-block" id="checks">
+  <h2>Log checks</h2>
+  <Rows
+    head={['Log', 'Must contain', 'Meaning']}
+    rows={edition.agent.checks.map((c) => [
+      `\`${c.file}\``,
+      c.mustContain.map((m) => `\`${m}\``).join(' and ') +
+        (c.mustNotContain?.length ? `. Must not contain ${c.mustNotContain.map((m) => `\`${m}\``).join(' or ')}` : ''),
+      c.meaning,
+    ])}
+  />
+  <h3>Messages to ignore</h3>
+  <ul class="plain">
+    {edition.agent.ignore.map((i) => <li set:html={inline(i)} />)}
+  </ul>
+</section>
+
+<section class="agent-block" id="trouble">
+  <h2>Diagnosis</h2>
+  <Rows head={['Symptom', 'Cause', 'Fix']} rows={edition.troubleshooting.map((t) => [t.symptom, t.cause, t.fix])} />
+  <h3>Keys the person uses</h3>
+  <Rows head={['Key', 'Opens']} rows={edition.controls.map((c) => [c.key, c.action])} />
+  <h3>Tuning, if the person asks</h3>
+  <Rows head={['Control', 'Effect', 'Advice']} rows={edition.tuning.map((t) => [t.control, t.effect, t.advice])} />
+  {edition.tuningNote && <p class="soft" set:html={inline(edition.tuningNote)} />}
+  <h3>Measured performance</h3>
+  <Rows head={['Setup', 'DLSS 5 cost', 'Result']} rows={edition.performance.map((p) => [p.setup, p.cost, p.fps])} />
+  <p class="soft">{edition.performanceNote}</p>
+</section>
+
+<section class="agent-block" id="remove">
+  <h2>Removal</h2>
+  <ul class="plain">
+    {edition.removal.map((r) => <li set:html={inline(r)} />)}
+  </ul>
+</section>
+
+<section class="agent-block" id="report">
+  <h2>Not tested, and the report</h2>
+  <p>Say so when the person's setup touches any of these:</p>
+  <ul class="plain">
+    {edition.agent.notTested.map((n) => <li set:html={inline(n)} />)}
+  </ul>
+  <h3>Report back in this shape</h3>
+  <pre><code>{reportTemplate(edition, stages.map((s) => ({ order: s.data.order, title: s.data.title })))}</code></pre>
+</section>

@@ -1,0 +1,70 @@
+---
+// Progress checkboxes (remembered in this browser only) and copy buttons on code blocks.
+---
+
+<script>
+  const edition = document.body.dataset.edition ?? 'guide';
+  const KEY = `definitive-editions:${edition}:stages`;
+  let state: Record<string, boolean> = {};
+  try {
+    state = JSON.parse(localStorage.getItem(KEY) ?? '{}') ?? {};
+  } catch {
+    state = {};
+  }
+
+  const boxes = [...document.querySelectorAll<HTMLInputElement>('input[data-done]')];
+
+  function render() {
+    let done = 0;
+    for (const box of boxes) {
+      const n = box.dataset.done!;
+      const on = Boolean(state[n]);
+      box.checked = on;
+      if (on) done++;
+      document.getElementById(`stage-${n}`)?.classList.toggle('is-done', on);
+      document.querySelectorAll(`[data-stage-link="${n}"]`).forEach((el) => el.classList.toggle('is-done', on));
+    }
+    document.querySelectorAll('[data-progress]').forEach((el) => {
+      el.textContent = `${done} of ${boxes.length} stages done`;
+    });
+  }
+
+  for (const box of boxes) {
+    box.addEventListener('change', () => {
+      state[box.dataset.done!] = box.checked;
+      try {
+        localStorage.setItem(KEY, JSON.stringify(state));
+      } catch {
+        /* private windows refuse storage; the page still works */
+      }
+      render();
+    });
+  }
+  render();
+
+  for (const pre of document.querySelectorAll<HTMLPreElement>('main pre')) {
+    const wrap = document.createElement('div');
+    wrap.className = 'pre-wrap';
+    pre.replaceWith(wrap);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy';
+    button.textContent = 'Copy';
+    wrap.append(button, pre);
+    button.addEventListener('click', async () => {
+      const reset = () => setTimeout(() => (button.textContent = 'Copy'), 1800);
+      try {
+        await navigator.clipboard.writeText(pre.innerText);
+        button.textContent = 'Copied';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(pre);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        button.textContent = 'Selected. Press Ctrl+C';
+      }
+      reset();
+    });
+  }
+</script>

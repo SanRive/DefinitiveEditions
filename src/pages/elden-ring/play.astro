@@ -1,0 +1,54 @@
+---
+import EldenRingFrame from '../../layouts/EldenRingFrame.astro';
+import Rows from '../../components/Rows.astro';
+import { eldenRing as edition } from '../../data/elden-ring';
+import { inline } from '../../lib/inline';
+---
+
+<EldenRingFrame current="play" title="Play and fix">
+  <section class="hero hero-small">
+    <p class="kicker">After the install</p>
+    <h1 class="h1-small">Play and Fix</h1>
+  </section>
+
+  <section class="chapter" id="keys">
+    <h2>Keys</h2>
+    <Rows head={['Key', 'Opens']} rows={edition.controls.map((c) => [c.key, c.action])} />
+  </section>
+
+  <section class="chapter" id="tuning">
+    <h2>The controls that matter</h2>
+    <Rows head={['Control', 'Effect', 'Advice']} rows={edition.tuning.map((t) => [t.control, t.effect, t.advice])} />
+    {edition.tuningNote && <p class="aside" set:html={inline(edition.tuningNote)} />}
+  </section>
+
+  <section class="chapter" id="performance">
+    <h2>What it costs</h2>
+    <Rows
+      head={['DLSS quality level', 'DLSS 5 cost per frame', 'Result']}
+      rows={edition.performance.map((p) => [p.setup, p.cost, p.fps])}
+      numeric={[1]}
+    />
+    <p class="aside">{edition.performanceNote}</p>
+    <dl class="notes">
+      {edition.extras.map((x) => (
+        <div>
+          <dt>{x.title}</dt>
+          <dd set:html={inline(x.body)} />
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="chapter" id="trouble">
+    <h2>When something goes wrong</h2>
+    <Rows head={['What you see', 'Cause', 'Fix']} rows={edition.troubleshooting.map((t) => [t.symptom, t.cause, t.fix])} />
+  </section>
+
+  <section class="chapter" id="remove">
+    <h2>Undoing it</h2>
+    <ul class="plain">
+      {edition.removal.map((r) => <li set:html={inline(r)} />)}
+    </ul>
+  </section>
+</EldenRingFrame>

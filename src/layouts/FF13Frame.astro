@@ -1,0 +1,65 @@
+---
+// Final Fantasy XIII. Design: the game's own pause menu. A column of glowing menu bars on the left,
+// translucent teal panels with chamfered corners, a thin title bar on top and a help bar along the
+// bottom edge, over a dark crystal field. Dark only, like the menus it follows.
+import Base from './Base.astro';
+import { ff13 as edition } from '../data/ff13';
+import { editionPages, link, type PageId } from '../lib/site';
+import '../themes/base.css';
+import '../themes/ff13.css';
+
+interface Props {
+  current: PageId;
+  title: string;
+  heading: string;
+  eyebrow?: string;
+  help?: string;
+}
+const { current, title, heading, eyebrow, help = 'Every download links to its official page. Every stage ends with a check.' } = Astro.props;
+const pages = editionPages('ff13');
+const fonts =
+  'https://fonts.googleapis.com/css2?family=Saira:wdth,wght@100..125,300..700&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap';
+---
+
+<Base title={`${title} | Final Fantasy XIII | Definitive Editions`} description={edition.summary} fonts={fonts} edition="ff13" colorScheme="dark">
+  <div class="ff-field" aria-hidden="true"></div>
+  <header class="ff-bar">
+    <a class="ff-home" href={link('')}>Definitive Editions</a>
+    <p class="ff-game">Final Fantasy XIII</p>
+  </header>
+
+  <div class="ff-layout">
+    <nav class="ff-menu" aria-label="Final Fantasy XIII pages">
+      <ol class="ff-items">
+        {pages.map((p) => (
+          <li>
+            <a class="ff-item" href={p.href} aria-current={p.id === current ? 'page' : undefined}>
+              <span class="ff-item-label">{p.label}</span>
+              <span class="ff-item-hint">{p.hint}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <slot name="menu" />
+    </nav>
+
+    <main class="ff-main">
+      <header class="ff-title">
+        {eyebrow && <p class="ff-eyebrow">{eyebrow}</p>}
+        <h1>{heading}</h1>
+      </header>
+      <slot />
+      <footer class="ff-foot">
+        {edition.disclaimer.map((d) => <p>{d}</p>)}
+        <p>
+          Tested {edition.tested.date} on {edition.tested.system}. <a href={link('')}>All editions</a>.
+        </p>
+      </footer>
+    </main>
+  </div>
+
+  <div class="ff-help" role="status">
+    <span class="ff-help-mark" aria-hidden="true"></span>
+    <slot name="help"><span>{help}</span></slot>
+  </div>
+</Base>

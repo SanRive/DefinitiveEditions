@@ -1,0 +1,42 @@
+---
+import type { Edition } from '../data/types';
+import { inline } from '../lib/inline';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+---
+
+<div class="table-wrap">
+  <table aria-label="Downloads and their hashes">
+    <thead>
+      <tr><th>File</th><th>Official source</th><th>SHA-256 of the tested file</th></tr>
+    </thead>
+    <tbody>
+      {
+        edition.downloads.map((d) => (
+          <tr>
+            <td>
+              <code>{d.file}</code>
+              {d.optional && <span class="soft"> optional</span>}
+              {d.note && <span class="cell-note" set:html={inline(d.note)} />}
+            </td>
+            <td>{d.url ? <a href={d.url}>{d.source}</a> : d.source}</td>
+            <td class="hash">
+              {d.sha256 && <span>{d.sha256}</span>}
+              {d.acceptedSha256 &&
+                Object.entries(d.acceptedSha256).map(([variant, hash]) => (
+                  <span>
+                    <b>{variant}</b>
+                    {hash}
+                  </span>
+                ))}
+              {!d.sha256 && !d.acceptedSha256 && <span class="soft">Not pinned</span>}
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
